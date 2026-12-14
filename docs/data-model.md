@@ -186,7 +186,7 @@ Terminal activity contributes to the workspace status bucket **per `workspaceId`
 ## Daemon database
 
 `$PASEO_HOME/paseo.db` is one SQLite file that the daemon opens at startup with `node:sqlite`
-(`packages/server/src/server/database/`). Agent timelines and agent message queues live here. Each store is a
+(`packages/server/src/server/database/`). Agent timelines, agent message queues, and MCP Server tokens live here. Each store is a
 `SchemaModule`: its own table-name prefix and an append-only list of migrations.
 
 - **Migrations.** Startup runs every module's pending migrations in one transaction, so a failed
@@ -227,6 +227,13 @@ and monotonic per-recipient sequence counters in `agent_message_queue_recipients
 structured payloads are stored as JSON strings so NUL bytes and lone surrogates round-trip through
 `node:sqlite`. See [agent-lifecycle.md](agent-lifecycle.md).
 
+### MCP Server tokens
+
+The `mcp_server` module stores Bearer tokens for outside MCP clients in `mcp_server_credentials`:
+the label, the SHA-256 hash of the secret, the permissions as a JSON array, and the created,
+last-used, and expiry times. The plaintext token is never stored. See
+[mcp-server.md](mcp-server.md#tokens).
+
 ---
 
 ## 2. Daemon Configuration
@@ -265,7 +272,8 @@ snapshot so a mixed edit can apply its live subset and still name the paths that
     agentProfiles: AgentProfile[],        // named agent launch bundles; omitted means none
     cors: { allowedOrigins: string[] },
     relay: { enabled: boolean, endpoint: string, publicEndpoint: string, useTls: boolean, publicUseTls: boolean }, // new homes materialize enabled: false
-    auth: { password: string }    // bcrypt hash, optional
+    auth: { password: string },    // bcrypt hash, optional
+    mcpServer: { enabled: boolean, listenHost: string, port: number, tunnelProviderId: string | null, publicUrl: string | null, auth: { bearerTokens: boolean, defaultPermissions: string[] } } // tokens live in paseo.db
   },
   app: {
     baseUrl: string
