@@ -1,3 +1,4 @@
+import { mcpServer } from "./mcp-server";
 import { pluginGallery } from "./plugin-gallery";
 
 export const en = {
@@ -4034,6 +4035,7 @@ export const en = {
       cancel: "cancel",
     },
   },
+  mcpServer: mcpServer.en,
 } as const;
 
 type WidenStringLeaves<T> = {
